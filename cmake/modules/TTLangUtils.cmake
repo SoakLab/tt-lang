@@ -57,7 +57,8 @@ endfunction()
 
 # ttlang_check_device_available(OUTPUT_VAR)
 # Checks if a Tenstorrent device is available at configure time by looking for
-# /dev/tenstorrent* files. This is faster than calling ttnn.GetNumAvailableDevices().
+# /dev/tenstorrent* files, or on Windows for a device that the ttwind driver
+# serves. This is faster than calling ttnn.GetNumAvailableDevices().
 # Sets the variable named by OUTPUT_VAR to TRUE if available, FALSE otherwise.
 function(ttlang_check_device_available OUTPUT_VAR)
   if(DEFINED ENV{TT_METAL_EMULE_MODE})
@@ -70,7 +71,14 @@ function(ttlang_check_device_available OUTPUT_VAR)
     message(STATUS "Tenstorrent device: simulator mode (TT_METAL_SIMULATOR=$ENV{TT_METAL_SIMULATOR})")
     return()
   endif()
-  file(GLOB _tt_device_files "/dev/tenstorrent*")
+  if(CMAKE_HOST_WIN32)
+    # Windows keeps the number of a driver's present devices here.
+    cmake_host_system_information(RESULT _tt_device_files
+      QUERY WINDOWS_REGISTRY
+      "HKLM/SYSTEM/CurrentControlSet/Services/ttwind/Enum" VALUE "Count")
+  else()
+    file(GLOB _tt_device_files "/dev/tenstorrent*")
+  endif()
   if(_tt_device_files)
     set(${OUTPUT_VAR} TRUE PARENT_SCOPE)
     message(STATUS "Tenstorrent device detected")

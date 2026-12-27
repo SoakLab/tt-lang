@@ -37,8 +37,10 @@ add_mlir_library(TTLangCAPI
   TTLangTTLTransforms
 )
 
-target_compile_options(TTLangCAPI PRIVATE
-  -Wno-covered-switch-default
-  -Wno-deprecated-declarations
-  -Wno-switch
-)
+if(NOT MSVC)
+  target_compile_options(TTLangCAPI PRIVATE
+    -Wno-covered-switch-default
+    -Wno-deprecated-declarations
+    -Wno-switch
+  )
+endif()

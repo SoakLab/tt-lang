@@ -1,4 +1,6 @@
-add_compile_options(-Wno-deprecated-declarations -Wno-switch -Wno-covered-switch-default)
+if(NOT MSVC)
+  add_compile_options(-Wno-deprecated-declarations -Wno-switch -Wno-covered-switch-default)
+endif()
 # LLK raw-string headers embedded into generated C++ by TTKernelToCpp.
 set(LLK_SOURCE_DIR "${CMAKE_SOURCE_DIR}/include/ttlang/Target/TTKernel/LLKs")
 set(LLK_GEN_DIR "${CMAKE_BINARY_DIR}/include/ttlang/Target/TTKernel/LLKs")

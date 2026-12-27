@@ -116,6 +116,13 @@ if(TTLANG_SIM_ONLY)
     "${PROJECT_BINARY_DIR}/env/activate"
     @ONLY
   )
+  if(CMAKE_HOST_WIN32)
+    configure_file(
+      "${PROJECT_SOURCE_DIR}/env/activate.cmd.in"
+      "${PROJECT_BINARY_DIR}/env/activate.cmd"
+      @ONLY NEWLINE_STYLE CRLF
+    )
+  endif()
 
   message(STATUS "")
   message(STATUS "=== Simulator-only mode ===")
@@ -185,6 +192,13 @@ configure_file(
   "${PROJECT_BINARY_DIR}/env/activate"
   @ONLY
 )
+if(CMAKE_HOST_WIN32)
+  configure_file(
+    "${PROJECT_SOURCE_DIR}/env/activate.cmd.in"
+    "${PROJECT_BINARY_DIR}/env/activate.cmd"
+    @ONLY NEWLINE_STYLE CRLF
+  )
+endif()
 
 include_directories(${TTLANG_SOURCE_DIR}/include)
 include_directories(${TTLANG_BINARY_DIR}/include)
