@@ -828,7 +828,7 @@ def _track_tensor_sources(f_params, args, source_file: str) -> None:
         return
 
     try:
-        with open(source_file, "r") as sf:
+        with open(source_file, "r", encoding="utf-8") as sf:
             source_lines = sf.read().splitlines()
     except (IOError, OSError):
         return
@@ -3484,7 +3484,7 @@ def _lower_program_to_kernel(
 
         initial_mlir_path = os.environ.get("TTLANG_INITIAL_MLIR")
         if initial_mlir_path:
-            with open(initial_mlir_path, "w") as fd:
+            with open(initial_mlir_path, "w", encoding="utf-8") as fd:
                 module.operation.print(
                     file=fd,
                     enable_debug_info=print_debug_locations,
@@ -3711,7 +3711,7 @@ def _lower_program_to_kernel(
 
         final_mlir_path = os.environ.get("TTLANG_FINAL_MLIR")
         if final_mlir_path:
-            with open(final_mlir_path, "w") as fd:
+            with open(final_mlir_path, "w", encoding="utf-8") as fd:
                 module.operation.print(
                     file=fd,
                     enable_debug_info=print_debug_locations,

@@ -274,6 +274,23 @@ else()
       -DPython3_EXECUTABLE=${Python3_EXECUTABLE}
     )
 
+    set(_LLVM_CMAKE_ENV)
+    if(MSVC)
+      # A Windows DLL does not share its static data, and both the _ttlang
+      # extension and the CAPI library hold MLIR code. Type ids must therefore
+      # be resolved by name, and hashes must not be seeded with an address,
+      # which is what the ABI breaking checks do.
+      # LLVM has UTF-8 sources; cl reads them in the system code page otherwise.
+      set(_LLVM_CMAKE_ENV ${CMAKE_COMMAND} -E env
+        "CFLAGS=/utf-8" "CXXFLAGS=/utf-8 /DMLIR_USE_FALLBACK_TYPE_IDS=1")
+      list(APPEND _LLVM_CMAKE_ARGS -DLLVM_ABI_BREAKING_CHECKS=FORCE_OFF
+        # Reading PDB files through DIA needs ATL, which is an optional part of
+        # Visual Studio.
+        -DLLVM_ENABLE_DIA_SDK=OFF
+        # nanobind looks for Python, not Python3, and may find another version.
+        -DPython_EXECUTABLE=${Python3_EXECUTABLE})
+    endif()
+
     if(_TTLANG_LLVM_EXTRA_CMAKE_ARGS)
       list(APPEND _LLVM_CMAKE_ARGS ${_TTLANG_LLVM_EXTRA_CMAKE_ARGS})
     endif()
@@ -281,7 +298,7 @@ else()
     # --- Configure ---
     message(STATUS "Configuring LLVM/MLIR...")
     execute_process(
-      COMMAND ${CMAKE_COMMAND} ${_LLVM_CMAKE_ARGS}
+      COMMAND ${_LLVM_CMAKE_ENV} ${CMAKE_COMMAND} ${_LLVM_CMAKE_ARGS}
       RESULT_VARIABLE _LLVM_CONFIG_RESULT
     )
     if(NOT _LLVM_CONFIG_RESULT EQUAL 0)
@@ -310,7 +327,11 @@ else()
 
     # llvm-lit is a Python script that cmake --install doesn't copy.
     # Install it manually from the build directory.
-    file(COPY "${LLVM_BUILD_DIR}/bin/llvm-lit"
+    set(_LLVM_LIT "${LLVM_BUILD_DIR}/bin/llvm-lit")
+    if(CMAKE_HOST_WIN32)
+      string(APPEND _LLVM_LIT ".py")
+    endif()
+    file(COPY "${_LLVM_LIT}"
          DESTINATION "${LLVM_INSTALL_DIR}/bin"
          FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE
                           GROUP_READ GROUP_EXECUTE

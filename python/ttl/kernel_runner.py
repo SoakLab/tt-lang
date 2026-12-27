@@ -6365,7 +6365,7 @@ def emit_runner_file(
     )
 
     os.makedirs(os.path.dirname(output_path) or ".", exist_ok=True)
-    with open(output_path, "w") as f:
+    with open(output_path, "w", encoding="utf-8") as f:
         f.write(source)
 
     print(f"Runner written to {output_path}")

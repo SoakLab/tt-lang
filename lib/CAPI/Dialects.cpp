@@ -111,3 +111,10 @@ char *ttlangTranslateKernelToCpp(MlirModule module, const char *kernelName) {
   memcpy(result, output.c_str(), output.size() + 1);
   return result;
 }
+
+MlirTypeID ttlangImplicitTypeIDGet(MlirStringRef typeName) {
+  struct Resolver : mlir::detail::FallbackTypeIDResolver {
+    static TypeID get(StringRef name) { return registerImplicitTypeID(name); }
+  };
+  return wrap(Resolver::get(unwrap(typeName)));
+}

@@ -141,7 +141,7 @@ class SourceDiagnostic:
 def _read_file_lines(filepath: str) -> Optional[List[str]]:
     """Read source lines from a file if it exists."""
     try:
-        with open(filepath, "r") as f:
+        with open(filepath, "r", encoding="utf-8") as f:
             return f.read().splitlines()
     except (IOError, OSError):
         return None

@@ -193,7 +193,7 @@ def print_diagnostic_warning(
     SourceDiagnostic = diagnostics.SourceDiagnostic
 
     # Read source lines
-    with open(source_file, "r") as f:
+    with open(source_file, "r", encoding="utf-8") as f:
         source_lines = f.read().splitlines()
 
     # Format warning using diagnostics module

@@ -2489,11 +2489,14 @@ public:
   void emitAtomicIncrement(Value remoteX, Value remoteY, Value semaphoreAddress,
                            Value increment) {
     FabricRouteTarget target = buildRouteTarget();
+    // Separate statements: the order of evaluation of arguments is unspecified.
+    Value connectionIndex = buildConnectionIndex();
+    Value semaphoreNocAddress =
+        buildRemoteNocAddress(remoteX, remoteY, semaphoreAddress);
     ttk::RoutingPlaneAtomicIncOp::create(
-        rewriter, loc, runtime.manager, runtime.routeId, buildConnectionIndex(),
+        rewriter, loc, runtime.manager, runtime.routeId, connectionIndex,
         target.destinationDeviceId, target.destinationMeshId,
-        target.destinationHopCount,
-        buildRemoteNocAddress(remoteX, remoteY, semaphoreAddress), increment);
+        target.destinationHopCount, semaphoreNocAddress, increment);
   }
 
   void emitFusedWriteAtomicIncrement(Value remoteX, Value remoteY,

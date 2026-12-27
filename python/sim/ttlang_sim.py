@@ -88,7 +88,7 @@ def execute_script_with_simulator(
 
     try:
         code = compile(
-            script_path.read_text(),
+            script_path.read_text(encoding="utf-8"),
             str(script_path),
             "exec",
             optimize=1 if optimize else -1,

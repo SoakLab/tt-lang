@@ -18,6 +18,8 @@ if(MSVC)
   # /bigobj: the generated dialect sources have more sections than an object file holds by default.
   add_compile_options(/W3 /utf-8 /bigobj /Zc:__cplusplus /Zc:preprocessor)
   add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+  # Must match the LLVM build; see BuildLLVM.cmake.
+  add_compile_definitions(MLIR_USE_FALLBACK_TYPE_IDS=1)
 else()
   add_compile_options(-Wall -Wextra -Wpedantic -Werror -Wno-unused-parameter)
 endif()

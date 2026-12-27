@@ -155,6 +155,9 @@ python_paths.append(os.environ.get("PYTHONPATH", ""))
 # Prefer built bindings so ttl._mlir_libs is found.
 config.environment["PYTHONPATH"] = os.path.pathsep.join([p for p in python_paths if p])
 
+# The tests read UTF-8 sources; Python on Windows defaults to the ANSI code page.
+config.environment["PYTHONUTF8"] = "1"
+
 # Enable FileCheck variable scoping (MLIR default)
 config.environment["FILECHECK_OPTS"] = "-enable-var-scope --allow-unused-prefixes=false"
 

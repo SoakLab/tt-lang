@@ -595,7 +595,8 @@ struct ComputeOpCreationPlan {
   SmallVector<ComputeOpCreationWarning> warnings;
 
   /// Tile-level recipes in expression dependency order.
-  SmallVector<FusedOperationPlan> fusedOperations;
+  /// The element is above the size limit of the default inline count with MSVC.
+  SmallVector<FusedOperationPlan, 1> fusedOperations;
 
   /// Complete capacity-fitting row-normalization schedule, when selected.
   std::optional<RowNormalizationPlan> rowNormalization;

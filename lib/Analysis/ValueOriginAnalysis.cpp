@@ -10,8 +10,10 @@
 #include "mlir/Dialect/Tensor/IR/Tensor.h"
 #include "mlir/Interfaces/ControlFlowInterfaces.h"
 #include "mlir/Interfaces/LoopLikeInterface.h"
+#include "llvm/ADT/APInt.h"
 #include "llvm/ADT/DenseMap.h"
 #include "llvm/ADT/DenseSet.h"
+#include "llvm/ADT/DynamicAPInt.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SetVector.h"
 #include "llvm/ADT/SmallSet.h"
@@ -362,24 +364,24 @@ std::optional<bool> isLoopNestNonEmpty(ArrayRef<LoopLikeOpInterface> loops) {
   return true;
 }
 
-std::optional<__int128_t> getLast(const FiniteSequence &sequence) {
+std::optional<llvm::DynamicAPInt> getLast(const FiniteSequence &sequence) {
   if (sequence.count == 0) {
     return std::nullopt;
   }
-  return static_cast<__int128_t>(sequence.first) +
-         static_cast<__int128_t>(sequence.step) * (sequence.count - 1);
+  // The count is unsigned: as an int64_t it could turn negative.
+  llvm::DynamicAPInt steps(llvm::APInt(/*numBits=*/128, sequence.count - 1));
+  return steps * sequence.step + sequence.first;
 }
 
 bool contains(const FiniteSequence &sequence, std::int64_t value) {
-  std::optional<__int128_t> last = getLast(sequence);
-  if (!last || value < sequence.first ||
-      static_cast<__int128_t>(value) > *last) {
+  std::optional<llvm::DynamicAPInt> last = getLast(sequence);
+  if (!last || value < sequence.first || value > *last) {
     return false;
   }
   if (sequence.count == 1) {
     return value == sequence.first;
   }
-  return (static_cast<__int128_t>(value) - sequence.first) % sequence.step == 0;
+  return (llvm::DynamicAPInt(value) - sequence.first) % sequence.step == 0;
 }
 
 bool isSubset(const FiniteSequence &subset, const FiniteSequence &superset) {
@@ -395,15 +397,15 @@ bool isSubset(const FiniteSequence &subset, const FiniteSequence &superset) {
   if (superset.count == 1) {
     return false;
   }
-  std::optional<__int128_t> subsetLast = getLast(subset);
-  std::optional<__int128_t> supersetLast = getLast(superset);
+  std::optional<llvm::DynamicAPInt> subsetLast = getLast(subset);
+  std::optional<llvm::DynamicAPInt> supersetLast = getLast(superset);
   return subsetLast && supersetLast && *subsetLast <= *supersetLast &&
          subset.step % superset.step == 0;
 }
 
 bool areDisjoint(const FiniteSequence &lhs, const FiniteSequence &rhs) {
-  std::optional<__int128_t> lhsLast = getLast(lhs);
-  std::optional<__int128_t> rhsLast = getLast(rhs);
+  std::optional<llvm::DynamicAPInt> lhsLast = getLast(lhs);
+  std::optional<llvm::DynamicAPInt> rhsLast = getLast(rhs);
   if (!lhsLast || !rhsLast) {
     return true;
   }

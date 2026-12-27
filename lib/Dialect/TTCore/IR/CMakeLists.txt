@@ -14,5 +14,6 @@ add_mlir_dialect_library(MLIRTTCoreDialect
   MLIRTTCoreOpsAttributesIncGen
 
   LINK_LIBS PUBLIC
+  MLIRFuncDialect
   MLIRQuantDialect
 )

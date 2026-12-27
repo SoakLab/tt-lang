@@ -49,6 +49,10 @@ MLIR_CAPI_EXPORTED bool ttlangRunTTKernelToEmitC(MlirModule module);
 MLIR_CAPI_EXPORTED char *ttlangTranslateKernelToCpp(MlirModule module,
                                                     const char *kernelName);
 
+/// Return the id that this library uses for the type of the given name. The
+/// name must outlive the library.
+MLIR_CAPI_EXPORTED MlirTypeID ttlangImplicitTypeIDGet(MlirStringRef typeName);
+
 #ifdef __cplusplus
 }
 #endif

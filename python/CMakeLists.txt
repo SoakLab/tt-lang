@@ -76,6 +76,11 @@ declare_mlir_python_sources(TTLangPythonSiteInitialize
 # ###############################################################################
 declare_mlir_python_sources(TTLangPythonExtensions)
 
+if(WIN32)
+  set(TTLANG_WINDOWS_SOURCES ttlang/TypeIDs.cpp)
+  set(TTLANG_WINDOWS_LIBS MLIRTTLDialect MLIRTTCoreDialect MLIRTTKernelDialect)
+endif()
+
 declare_mlir_python_extension(TTLangPythonExtensions.Main
   MODULE_NAME _ttlang
   ADD_TO_PARENT TTLangPythonExtensions
@@ -86,6 +91,9 @@ declare_mlir_python_extension(TTLangPythonExtensions.Main
     ttlang/TTCoreModule.cpp
     ttlang/TTKernelModule.cpp
     ttlang/PassesModule.cpp
+    ${TTLANG_WINDOWS_SOURCES}
+  PRIVATE_LINK_LIBS
+    ${TTLANG_WINDOWS_LIBS}
   EMBED_CAPI_LINK_LIBS
     TTLangCAPI
 )
@@ -300,8 +308,14 @@ target_include_directories(TTLangPythonModules.extension._ttlang.dso PRIVATE
 # copy via a dedicated install rule below; the bulk install rule that copies
 # python_packages/ excludes ttl/sim to avoid shipping the symlink.
 # ###############################################################################
+# Creating a symlink on Windows needs a special permission, so copy there.
+if(CMAKE_HOST_WIN32)
+  set(_sim_link_or_copy copy_directory_if_different)
+else()
+  set(_sim_link_or_copy create_symlink)
+endif()
 add_custom_target(TTLangSimPackage ALL
-  COMMAND ${CMAKE_COMMAND} -E create_symlink
+  COMMAND ${CMAKE_COMMAND} -E ${_sim_link_or_copy}
     "${CMAKE_CURRENT_SOURCE_DIR}/sim"
     "${TTLANG_PYTHON_PACKAGES_DIR}/ttl/sim"
   COMMENT "Symlinking sim package into ttl/sim/"
