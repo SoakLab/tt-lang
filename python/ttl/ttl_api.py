@@ -14,6 +14,7 @@ import os
 import random
 import re
 import sys
+import tempfile
 import threading
 import weakref
 from collections.abc import Hashable, MutableMapping
@@ -466,13 +467,17 @@ def _run_profiling_pipeline(
         print(f"[Auto-profile] Failed to parse profile CSV: {e}")
 
 
+def _cb_flow_graph_path() -> Path:
+    return Path(tempfile.gettempdir()) / "ttlang_cb_flow_graph.json"
+
+
 def _run_perf_dump(tensors: tuple, kernel_name: str):
     """
     Run NOC profiler summary and print CB flow / pipe graph after execution.
 
     Called after kernel execution when TTLANG_PERF_DUMP=1 is set.
     Reads NOC traces from $TT_METAL_HOME/generated/profiler/.logs/ and
-    CB flow graph from /tmp/ttlang_cb_flow_graph.json (written by
+    the CB flow graph from _cb_flow_graph_path() (written by the
     ttl-dump-cb-flow-graph pass).
     """
     _ensure_ttnn()
@@ -511,7 +516,7 @@ def _run_perf_dump(tensors: tuple, kernel_name: str):
         print(result)
 
     # CB flow graph (written by ttl-dump-cb-flow-graph pass)
-    cb_flow_path = Path("/tmp/ttlang_cb_flow_graph.json")
+    cb_flow_path = _cb_flow_graph_path()
     if not cb_flow_path.exists():
         raise ValueError(f"CB flow graph not found: {cb_flow_path}")
     print("=== CB FLOW GRAPH ===")
@@ -1224,12 +1229,10 @@ def _get_factory_cache_slot(
 def _write_kernel_to_tmp(name: str, source: str) -> str:
     """Write generated kernel source and return the path used by TT-Metal JIT."""
     import hashlib
-    import os
-    import tempfile
 
     content_hash = hashlib.md5(source.encode()).hexdigest()[:8]
     user = os.environ.get("USER", "default")
-    output_dir = Path("/tmp") / user
+    output_dir = Path(tempfile.gettempdir()) / user
     worker_name = os.environ.get("PYTEST_XDIST_WORKER")
     if worker_name:
         output_dir = output_dir / worker_name
@@ -1240,6 +1243,7 @@ def _write_kernel_to_tmp(name: str, source: str) -> str:
     try:
         with tempfile.NamedTemporaryFile(
             mode="w",
+            encoding="utf-8",
             dir=output_dir,
             prefix=f".{path.name}.",
             suffix=".tmp",
@@ -3605,14 +3609,10 @@ def _lower_program_to_kernel(
         perf_dump = os.environ.get("TTLANG_PERF_DUMP") == "1"
         if perf_dump:
             # Remove stale outputs from previous runs
-            for stale in ("/tmp/ttlang_cb_flow_graph.json",):
-                try:
-                    os.remove(stale)
-                except FileNotFoundError:
-                    pass
+            _cb_flow_graph_path().unlink(missing_ok=True)
         if perf_dump:
             pipeline_passes.append(
-                'ttl-dump-cb-flow-graph{output="/tmp/ttlang_cb_flow_graph.json"}')
+                f'ttl-dump-cb-flow-graph{{output="{_cb_flow_graph_path().as_posix()}"}}')
         if is_auto_profile_enabled():
             if "TTLANG_PROFILE_CSV" in os.environ:
                 cb_flow_json = str(Path(os.environ["TTLANG_PROFILE_CSV"]).parent / "cb_flow_graph.json")
