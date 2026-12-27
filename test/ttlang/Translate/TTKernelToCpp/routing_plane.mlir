@@ -12,7 +12,7 @@
 // EMITC: emitc.call_opaque "::experimental::routing_plane_scatter_write"
 // EMITC: emitc.call_opaque "::experimental::routing_plane_fused_write_atomic_inc"
 
-// CHECK: #include "tt_metal/fabric/fabric_edm_packet_header.hpp"
+// CHECK: #include "hostdev/fabric_edm_packet_header.hpp"
 // CHECK-NEXT: #include "tt_metal/fabric/hw/inc/fabric_config.h"
 // CHECK: #include "tt_metal/fabric/hw/inc/linear/api.h"
 // CHECK-NEXT: #include "tt_metal/fabric/hw/inc/fabric_config.h"

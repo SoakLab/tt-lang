@@ -7,6 +7,7 @@
 #include "ttlang/Dialect/TTKernel/IR/TTKernelOpsTypes.h"
 
 #include "ttlang/Target/TTKernel/DFBDescriptorPrelude_generated.h"
+#include "ttlang/Target/TTKernel/LLKs/experimental_compute_api_compat_generated.h"
 #include "ttlang/Target/TTKernel/LLKs/experimental_constant_table_generated.h"
 #include "ttlang/Target/TTKernel/LLKs/experimental_coord_translation_generated.h"
 #include "ttlang/Target/TTKernel/LLKs/experimental_fabric_1d_routing_generated.h"
@@ -41,6 +42,7 @@
 #include "llvm/ADT/DenseSet.h"
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/ADT/StringExtras.h"
+#include "llvm/ADT/StringSwitch.h"
 #include "llvm/Support/raw_ostream.h"
 
 #include <set>
@@ -50,6 +52,17 @@ namespace mlir::tt::ttkernel {
 // Class used to add includes and other boilerplate code to the generated
 // kernel.
 namespace {
+
+/// Whether `callee` is a compute API name that tt-metal no longer has.
+bool needsComputeApiCompat(llvm::StringRef callee) {
+  return llvm::StringSwitch<bool>(callee)
+      .Cases({"add_tiles_init", "sub_tiles_init", "mul_tiles_init"}, true)
+      .Cases({"binary_dest_reuse_tiles", "binary_dest_reuse_tiles_init"}, true)
+      .Cases({"binary_op_init_common", "copy_block_matmul_partials"}, true)
+      .Cases({"pack_tile_block", "unary_bcast_init"}, true)
+      .Cases({"transpose_wh_init", "transpose_wh_tile"}, true)
+      .Default(false);
+}
 
 class ScopedModuleHelper {
 public:
@@ -61,7 +74,7 @@ public:
     auto emitRoutingPlaneManager = [&] {
       emitLlk(experimental_routing_plane_generated,
               experimental_routing_plane_generated_len);
-      headers.insert("tt_metal/fabric/fabric_edm_packet_header.hpp");
+      headers.insert("hostdev/fabric_edm_packet_header.hpp");
       headers.insert("tt_metal/fabric/hw/inc/fabric_config.h");
     };
 
@@ -78,7 +91,7 @@ public:
     }
 
     // TODO(wenbinlyuTT): make this conditional, originally from #4680.
-    headers.insert("tools/profiler/kernel_profiler.hpp");
+    headers.insert("api/debug/kernel_profiler.hpp");
 
     const auto &headerMap = getCalleeToHeadersMap();
 
@@ -103,6 +116,12 @@ public:
     bool requiresDFBDescriptor = false;
     region->walk([&](emitc::CallOpaqueOp callOp) {
       llvm::StringRef callee = callOp.getCallee();
+
+      if (needsComputeApiCompat(callee)) {
+        // Before the other snippets, which may use it.
+        emitLlk(experimental_compute_api_compat_generated,
+                experimental_compute_api_compat_generated_len);
+      }
 
       auto it = headerMap.find(callee);
       if (it != headerMap.end()) {

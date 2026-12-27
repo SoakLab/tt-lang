@@ -60,7 +60,7 @@ def signpost_test_kernel(inp, out):
 
 # Check compute kernel has profiler header and signposts
 # CHECK: === compute kernel written to {{.*}} ===
-# CHECK: #include "tools/profiler/kernel_profiler.hpp"
+# CHECK: #include "api/debug/kernel_profiler.hpp"
 # CHECK: void kernel_main()
 
 # Check for cb_wait signpost (scoped around the operation)
@@ -81,13 +81,13 @@ def signpost_test_kernel(inp, out):
 
 # Check dm_read kernel has signposts
 # CHECK: === dm_read kernel written to {{.*}} ===
-# CHECK: #include "tools/profiler/kernel_profiler.hpp"
+# CHECK: #include "api/debug/kernel_profiler.hpp"
 # CHECK: void kernel_main()
 # CHECK: DeviceZoneScopedN("dm_read_L{{[0-9]+}}_cb_reserve")
 
 # Check dm_write kernel has signposts
 # CHECK: === dm_write kernel written to {{.*}} ===
-# CHECK: #include "tools/profiler/kernel_profiler.hpp"
+# CHECK: #include "api/debug/kernel_profiler.hpp"
 # CHECK: void kernel_main()
 # CHECK: DeviceZoneScopedN("dm_write_L{{[0-9]+}}_cb_wait")
 
