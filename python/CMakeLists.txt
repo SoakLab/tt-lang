@@ -328,6 +328,7 @@ install(DIRECTORY ${CMAKE_BINARY_DIR}/python_packages/
   DESTINATION .
   COMPONENT TTLangPythonWheel
   EXCLUDE_FROM_ALL
+  PATTERN "__pycache__" EXCLUDE
   REGEX "ttl/sim($|/)" EXCLUDE)
 
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/sim/

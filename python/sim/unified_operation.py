@@ -67,7 +67,8 @@ def _load_frontend_module(filename: str) -> types.ModuleType:
 
     Tries the bundled copy next to the simulator package first (installed
     ``tt-lang-sim`` wheel), then the frontend location in the source tree
-    (``python/ttl/_src/``). Loading by path rather than importing
+    (``python/ttl/_src/``) and in an installed ``tt-lang`` wheel, where the
+    simulator is ``ttl.sim``. Loading by path rather than importing
     ``ttl._src.<name>`` is necessary because the simulator shadows
     ``sys.modules["ttl"]`` with a namespace object that has no submodules.
     """
@@ -75,6 +76,7 @@ def _load_frontend_module(filename: str) -> types.ModuleType:
     candidates = [
         here / filename,  # bundled into the sim package (wheel)
         here.parent / "ttl" / "_src" / filename,  # source tree
+        here.parent / "_src" / filename,  # compiler wheel
     ]
     for path in candidates:
         if path.is_file():
@@ -114,7 +116,10 @@ def _frontend_ttl_package():
     dialect bindings, which a simulator-only install does not build. They are
     supplied here from the same ``.td`` spelling so the names stay in agreement.
     """
-    frontend_root = Path(__file__).resolve().parent.parent / "ttl"
+    parent = Path(__file__).resolve().parent.parent
+    frontend_root = parent / "ttl"
+    if not (frontend_root / "kernel.py").is_file():
+        frontend_root = parent  # compiler wheel layout: the simulator is ttl.sim
     if not (frontend_root / "kernel.py").is_file():
         yield  # bundled wheel layout: the splitter ships without the package
         return

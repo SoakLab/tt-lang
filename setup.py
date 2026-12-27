@@ -78,9 +78,11 @@ def _ttnn_requirement():
     """Build the platform-conditional ttnn requirement from
     third-party/tt-metal-version. ttnn only publishes wheels for Linux
     x86_64 / aarch64, so the requirement is conditioned on those platforms
-    via a PEP 508 marker; on macOS / Windows it is silently skipped (those
-    platforms are sim-only via the separate `tt-lang-sim` package).
+    via a PEP 508 marker; on macOS it is silently skipped (sim-only via the
+    separate `tt-lang-sim` package). On Windows it names the port of ttnn.
     """
+    if platform.system() == "Windows":
+        return f"ttnn == {_read_tt_metal_version_var('TTNN_WINDOWS')}"
     version = _read_tt_metal_version_var("TTNN_PYPI")
     marker = (
         "sys_platform == 'linux' "
@@ -224,6 +226,12 @@ class CMakeBuild(build_ext):
 
     def _strip_binaries(self, install_dir):
         """Strip debug symbols from .so/.dylib files to reduce wheel size."""
+        if platform.system() == "Windows":
+            # No debug symbols are in a DLL; drop what only a linker reads.
+            for pattern in ("**/*.lib", "**/*.exp"):
+                for lib_file in install_dir.glob(pattern):
+                    lib_file.unlink()
+            return
         if platform.system() == "Darwin":
             pattern = "**/*.dylib"
             strip_cmd = ["strip", "-x"]
@@ -236,8 +244,8 @@ class CMakeBuild(build_ext):
 
     def _fix_rpath(self, install_dir):
         """Remove absolute build paths from RUNPATH, keeping only $ORIGIN."""
-        if platform.system() == "Darwin":
-            return  # macOS uses @loader_path, handled by CMake
+        if platform.system() in ("Darwin", "Windows"):
+            return  # macOS uses @loader_path, Windows has no such path
         if not shutil.which("patchelf"):
             raise RuntimeError(
                 "patchelf is required to sanitize RUNPATH on Linux but was not "
@@ -458,7 +466,9 @@ def _build_provenance_footer():
     )
 
 
-readme_path = REPO_ROOT / "README.md"
+readme_path = REPO_ROOT / (
+    "windows/README.md" if platform.system() == "Windows" else "README.md"
+)
 with open(str(readme_path), "r", encoding="utf-8") as readme_file:
     readme = absolutize_readme_images(
         readme_file.read(), ref_for_version(_version), REPO_ROOT

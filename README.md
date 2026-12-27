@@ -1,3 +1,14 @@
+> [!IMPORTANT]
+> **This branch is the Windows port of TT-Lang, for the [tt-wind](https://github.com/luxlith/tt-wind) driver** (Windows 11,
+> Blackhole p150a). A community project, not made or supported by Tenstorrent.
+>
+> - **Start here: [windows/README.md](windows/README.md)** (matching versions, install, use, build, what was tested, what does
+>   not work) · [한국어 안내](windows/README.ko.md)
+> - It needs [ttnn for Windows](https://github.com/luxlith/tt-metal/tree/p150-windows/windows). The versions on PyPI are for
+>   Linux only.
+>
+> Below is upstream's text for Linux and macOS, unchanged.
+
 <div align="center">
 
 <h1>

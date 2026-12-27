@@ -12,6 +12,8 @@ call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliar
 set PYTHONUTF8=1
 set "PY=%~f3\Scripts\python.exe"
 rem The sources are UTF-8. _ttlang and the DLL of the C API both hold MLIR code, so type ids must go by name.
+rem Keeps the names of these folders out of the messages inside the programs.
+set "_CL_=/d1trimfile:%~f1\ /d1trimfile:%~f2\"
 set "CFLAGS=/utf-8"
 set "CXXFLAGS=/utf-8 /DMLIR_USE_FALLBACK_TYPE_IDS=1"
 cmake -G Ninja -S "%~f1\llvm" -B "%~f2\b" -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DCMAKE_INSTALL_PREFIX="%~f2\i" ^

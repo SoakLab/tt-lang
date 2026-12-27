@@ -130,6 +130,13 @@ Point directly at an LLVM/MLIR install prefix. tt-metal still builds from
 submodule. TT-Lang may not build successfully if the pre-built LLVM is a
 significantly different version than what tt-lang expects.
 
+### Windows
+
+`windows/build_llvm.cmd` and `windows/build.cmd` build with Microsoft's compiler
+against an existing LLVM and an existing tt-metal build, and
+`windows/make_wheel.py` packs the result. See the
+[guide for Windows](https://github.com/luxlith/tt-lang/tree/windows/windows#build).
+
 ## Installing
 
 Installation is used to create self-contained distribution packages (e.g.,

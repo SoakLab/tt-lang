@@ -13,6 +13,8 @@ set "METAL=%~f2"
 set "BUILD=%~f3"
 set "VENV=%~f4"
 set JOBS=%5
+rem Keeps the names of these folders out of the messages inside the programs.
+for %%i in ("%~dp0..") do set "_CL_=/d1trimfile:%%~fi\ /d1trimfile:%BUILD%\ /d1trimfile:%LLVM%\"
 rem The tag v1.1.9 of upstream, the commits from there to the one that this branch comes from, and the port.
 if not defined TTLANG_VERSION_OVERRIDE set "TTLANG_VERSION_OVERRIDE=1.1.9.dev111+windows1"
 if not exist "%BUILD%\build.ninja" (
