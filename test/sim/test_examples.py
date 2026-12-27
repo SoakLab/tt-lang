@@ -251,7 +251,9 @@ def test_eltwise_add2_fails_with_expected_error(scheduler: str) -> None:
     import re
 
     error_line_number = int(
-        re.findall(r"examples/errors/eltwise_add_error.py:(\d+)", out)[0]
+        re.findall(
+            re.escape(str(Path("examples/errors/eltwise_add_error.py"))) + r":(\d+)", out
+        )[0]
     )  # 1-indexed
 
     # Verify the reported line number is correct by checking the actual source
@@ -285,7 +287,7 @@ def test_copy_lock_error_fails_with_expected_error(scheduler: str) -> None:
     ), f"Expected error message not found in output:\n{out}"
     # Verify source location is shown (line 90 where we attempt to write to a_block)
     assert (
-        "examples/errors/copy_lock_error.py:90" in out
+        f"{Path('examples/errors/copy_lock_error.py')}:90" in out
     ), f"Expected source location not found in output:\n{out}"
     assert (
         "Where: copy into this block was requested at" in out
@@ -318,7 +320,7 @@ def test_copy_source_lock_error_fails_with_expected_error(scheduler: str) -> Non
         and "in-flight" in out.lower()
     ), f"Expected ROR copy-source lock message in output:\n{out}"
     assert (
-        "examples/errors/copy_source_lock_error.py:89" in out
+        f"{Path('examples/errors/copy_source_lock_error.py')}:89" in out
     ), f"Expected diagnostic line for bad store in output:\n{out}"
     assert (
         "Where: copy from this block was requested at" in out
@@ -416,7 +418,7 @@ def test_operation_kernel_errors_do_not_print_simulator_stack_frames(
     """
     code, out = run_script_in_process(ERRORS_DIR / error_script, scheduler)
     assert code != 0
-    assert f"examples/errors/{error_script}" in out
+    assert str(Path("examples/errors") / error_script) in out
 
     assert (
         "Traceback (most recent call last):" not in out

@@ -52,11 +52,8 @@ def is_simulator_frame(filename: str) -> bool:
     Returns:
         True if this is a simulator internal frame that should be skipped
     """
-    return (
-        "/python/sim/" in filename
-        or "/ttl/sim/" in filename
-        or "/greenlet/" in filename
-    )
+    path = filename.replace("\\", "/")
+    return "/python/sim/" in path or "/ttl/sim/" in path or "/greenlet/" in path
 
 
 def find_user_code_location(
