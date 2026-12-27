@@ -109,7 +109,7 @@ On one PC with one p150a (firmware 19.18, 120 cores, of which ttnn uses 110, tt-
 | Programs of `test/python` that compare values or printed text, on the card | 27 of 27 |
 | The other programs of `test/python`: compiled up to the kernels for a described p150a, without the card | 127 of 128. The other one is marked as not supported |
 | The 13 tutorials, from the wheel, on the card | 10. The other 3 ask for several cards |
-| Tests of the compiler (`test/ttlang`, lit) | 591 of 592. `dfb_cumulative_compile_time.py` allows 10 seconds and took longer while other builds ran |
+| Tests of the compiler (`test/ttlang`, lit) | 591 of 592. `dfb_cumulative_compile_time.py` allows 10 seconds and takes 14 on the PC used here (0.5, 2.4 and 13.7 seconds for 150, 300 and 600 steps) |
 | Tests of the bindings | 12 of 12 |
 | Tests of the simulator (`test/sim`) | 1,177 passed, 76 skipped, 2 failed as upstream expects |
 | Tests of the package | 92 passed, 12 skipped |

@@ -14,9 +14,11 @@ set "BUILD=%~f3"
 set "VENV=%~f4"
 set JOBS=%5
 rem Keeps the names of these folders out of the messages inside the programs.
-for %%i in ("%~dp0..") do set "_CL_=/d1trimfile:%%~fi\ /d1trimfile:%BUILD%\ /d1trimfile:%LLVM%\"
+for %%i in ("%~dp0..") do set "_CL_=/d1trimfile:%%~fi\ /d1trimfile:%BUILD%\ /d1trimfile:%LLVM%\ /d1trimfile:%VENV%\Lib\site-packages\"
 rem The tag v1.1.9 of upstream, the commits from there to the one that this branch comes from, and the port.
 if not defined TTLANG_VERSION_OVERRIDE set "TTLANG_VERSION_OVERRIDE=1.1.9.dev111+windows1"
+rem ttl.version names the tt-metal commit that this build used.
+if not defined TT_METAL_COMMIT for /f %%i in ('git -C "%METAL%" rev-parse HEAD') do set TT_METAL_COMMIT=%%i
 if not exist "%BUILD%\build.ninja" (
   cmake -G Ninja -S "%~dp0.." -B "%BUILD%" -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl ^
    -DMLIR_PREFIX="%LLVM:\=/%" -DTTLANG_EXTERNAL_TT_METAL_DIR="%METAL:\=/%" ^

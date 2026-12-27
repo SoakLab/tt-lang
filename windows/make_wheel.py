@@ -34,23 +34,30 @@ def licences(llvm):
     return found
 
 
-def add_licences(source, target, texts):
-    """Copies the wheel `source` to `target` with `texts` added, and lists them in its RECORD."""
+def digest(data):
+    return f"sha256={base64.urlsafe_b64encode(hashlib.sha256(data).digest()).decode().rstrip('=')}"
+
+
+def repack(source, target, texts, build):
+    """Copies the wheel `source` to `target` with `texts` added and without the name of the `build` folder."""
     with zipfile.ZipFile(source) as old, zipfile.ZipFile(
         target, "w", zipfile.ZIP_DEFLATED
     ) as new:
         record = next(n for n in old.namelist() if n.endswith(".dist-info/RECORD"))
         rows = list(csv.reader(io.StringIO(old.read(record).decode())))
         for item in old.infolist():
-            if item.filename != record:
-                new.writestr(item, old.read(item), zipfile.ZIP_DEFLATED)
+            if item.filename == record:
+                continue
+            data = old.read(item)
+            if item.filename == "ttl/config.py":
+                data = data.replace(build.as_posix().encode(), b"build")
+                row = next(r for r in rows if r[0] == item.filename)
+                row[1:] = [digest(data), str(len(data))]
+            new.writestr(item, data, zipfile.ZIP_DEFLATED)
         for name, data in texts.items():
             path = record.replace("RECORD", f"licenses/{name}")
-            digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest())
             new.writestr(path, data)
-            rows.insert(
-                -1, [path, f"sha256={digest.decode().rstrip('=')}", str(len(data))]
-            )
+            rows.insert(-1, [path, digest(data), str(len(data))])
         text = io.StringIO()
         csv.writer(text, lineterminator="\n").writerows(rows)
         new.writestr(record, text.getvalue())
@@ -77,7 +84,7 @@ def main():
         shutil.rmtree(ROOT / "build", ignore_errors=True)  # setuptools leaves it
         shutil.rmtree(ROOT / "tt_lang.egg-info", ignore_errors=True)
         wheel = next(pathlib.Path(temp).glob("*.whl"))
-        add_licences(wheel, out / wheel.name, licences(llvm))
+        repack(wheel, out / wheel.name, licences(llvm), build)
     print(out / wheel.name)
 
 
