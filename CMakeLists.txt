@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.28.0)
 
-if(NOT DEFINED CMAKE_C_COMPILER)
+# On Windows, CMake's own search finds the MSVC of the developer prompt.
+if(NOT DEFINED CMAKE_C_COMPILER AND NOT CMAKE_HOST_WIN32)
   set(CMAKE_C_COMPILER clang CACHE STRING "C Compiler" FORCE)
 endif()
 
-if(NOT DEFINED CMAKE_CXX_COMPILER)
+if(NOT DEFINED CMAKE_CXX_COMPILER AND NOT CMAKE_HOST_WIN32)
   set(CMAKE_CXX_COMPILER clang++ CACHE STRING "C++ Compiler" FORCE)
 endif()
 

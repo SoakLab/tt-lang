@@ -1298,11 +1298,12 @@ findPeriodicAffineSequence(ArrayRef<int64_t> values) {
     if (values.size() % period != 0) {
       continue;
     }
-    int64_t cycleStride = 0;
-    if (__builtin_sub_overflow(values[period], values.front(), &cycleStride) ||
-        cycleStride < 0) {
+    std::optional<int64_t> stride =
+        llvm::checkedSub(values[period], values.front());
+    if (!stride || *stride < 0) {
       continue;
     }
+    int64_t cycleStride = *stride;
     bool matches =
         llvm::all_of(llvm::enumerate(values), [&](auto indexedValue) {
           int64_t cycleIndex = indexedValue.index() / period;

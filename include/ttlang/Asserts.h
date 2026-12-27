@@ -44,6 +44,7 @@
 #ifndef TTLANG_ASSERTS_H
 #define TTLANG_ASSERTS_H
 
+#include "llvm/Support/Compiler.h"
 #include "llvm/Support/FormatVariadic.h"
 #include "llvm/Support/raw_ostream.h"
 
@@ -102,9 +103,9 @@ namespace impl {
 
 // clang-format off
 
-#define TT_IMPL_ASSERT_LOC_INFO       __FILE__,__LINE__,__PRETTY_FUNCTION__
+#define TT_IMPL_ASSERT_LOC_INFO       __FILE__,__LINE__,LLVM_PRETTY_FUNCTION
 
-#define TT_ASSERT_UNLIKELY(condition) __builtin_expect(static_cast<bool>(condition), 0)
+#define TT_ASSERT_UNLIKELY(condition) LLVM_UNLIKELY(condition)
 
 #define TT_ASSERT_STRINGIZE(x)        TT_IMPL_STRINGIZE(x)
 #define TT_IMPL_STRINGIZE(x)          #x

@@ -31,6 +31,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+# The ttnn extension module, and the variable that lists the folders of shared libraries.
+_IS_WINDOWS = os.name == "nt"
+_TTNN_EXTENSION = "_ttnn.pyd" if _IS_WINDOWS else "_ttnn.so"
+_LIBRARY_PATH_VARIABLE = "PATH" if _IS_WINDOWS else "LD_LIBRARY_PATH"
+
+
 @dataclass(frozen=True)
 class ExternalTTMetalEnv:
     tt_metal_home: Path
@@ -42,8 +48,10 @@ def _resolve_existing_dir(raw_path: str, label: str) -> Path:
     resolved_path = Path(raw_path).expanduser().resolve()
     if not resolved_path.is_dir():
         raise ValueError(f"{label} is not a directory: {resolved_path}")
-    if ":" in str(resolved_path):
-        raise ValueError(f"{label} must not contain ':' because it is used in paths")
+    if os.pathsep in str(resolved_path):
+        raise ValueError(
+            f"{label} must not contain '{os.pathsep}' because it is used in paths"
+        )
     return resolved_path
 
 
@@ -54,7 +62,7 @@ def detect_external_tt_metal(
     tt_metal_root = _resolve_existing_dir(str(tt_metal_dir), "tt-metal directory")
 
     install_ttnn_extension = (
-        tt_metal_root / "python_packages" / "ttnn" / "ttnn" / "_ttnn.so"
+        tt_metal_root / "python_packages" / "ttnn" / "ttnn" / _TTNN_EXTENSION
     )
     if install_ttnn_extension.exists():
         return ExternalTTMetalEnv(
@@ -69,6 +77,13 @@ def detect_external_tt_metal(
     native_ttnn_package = tt_metal_root / "ttnn" / "ttnn"
     native_tt_metal_source = tt_metal_root / "tt_metal"
     if native_ttnn_package.is_dir() and native_tt_metal_source.is_dir():
+        # The Windows build links everything into the extension module, and leaves it in the package.
+        if _IS_WINDOWS and (native_ttnn_package / _TTNN_EXTENSION).exists():
+            return ExternalTTMetalEnv(
+                tt_metal_home=tt_metal_root,
+                python_entries=(tt_metal_root / "ttnn", tt_metal_root / "tools"),
+                library_entries=(),
+            )
         native_build_dir = (
             _resolve_existing_dir(str(build_dir), "tt-metal build directory")
             if build_dir is not None
@@ -96,7 +111,7 @@ def detect_external_tt_metal(
 
     raise ValueError(
         f"{tt_metal_root} is neither an install layout with "
-        "python_packages/ttnn/ttnn/_ttnn.so nor a native tt-metal source tree "
+        f"python_packages/ttnn/ttnn/{_TTNN_EXTENSION} nor a native tt-metal source tree "
         "with ttnn/ttnn and tt_metal directories"
     )
 
@@ -111,38 +126,39 @@ def environment_for_external_tt_metal(
     environment["PYTHONPATH"] = _prepend_paths(
         settings.python_entries, environment.get("PYTHONPATH", "")
     )
-    environment["LD_LIBRARY_PATH"] = _prepend_paths(
-        settings.library_entries, environment.get("LD_LIBRARY_PATH", "")
-    )
+    if settings.library_entries:
+        environment[_LIBRARY_PATH_VARIABLE] = _prepend_paths(
+            settings.library_entries, environment.get(_LIBRARY_PATH_VARIABLE, "")
+        )
     return environment
 
 
 def emit_shell_exports(settings: ExternalTTMetalEnv) -> str:
     python_prefix = _shell_path_list(settings.python_entries)
-    library_prefix = _shell_path_list(settings.library_entries)
     tt_metal_home = shlex.quote(str(settings.tt_metal_home))
-    return "\n".join(
-        [
-            f"export TT_METAL_HOME={tt_metal_home}",
-            'export TT_METAL_RUNTIME_ROOT="$TT_METAL_HOME"',
-            f"export PYTHONPATH={python_prefix}${{PYTHONPATH:+:$PYTHONPATH}}",
-            (
-                "export LD_LIBRARY_PATH="
-                f"{library_prefix}${{LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}}"
-            ),
-        ]
-    )
+    exports = [
+        f"export TT_METAL_HOME={tt_metal_home}",
+        'export TT_METAL_RUNTIME_ROOT="$TT_METAL_HOME"',
+        f"export PYTHONPATH={python_prefix}${{PYTHONPATH:+{os.pathsep}$PYTHONPATH}}",
+    ]
+    if settings.library_entries:
+        name = _LIBRARY_PATH_VARIABLE
+        library_prefix = _shell_path_list(settings.library_entries)
+        exports.append(
+            f"export {name}={library_prefix}${{{name}:+{os.pathsep}${name}}}"
+        )
+    return "\n".join(exports)
 
 
 def _prepend_paths(entries: tuple[Path, ...], existing_value: str) -> str:
-    entry_text = ":".join(str(entry) for entry in entries)
+    entry_text = os.pathsep.join(str(entry) for entry in entries)
     if not existing_value:
         return entry_text
-    return f"{entry_text}:{existing_value}"
+    return f"{entry_text}{os.pathsep}{existing_value}"
 
 
 def _shell_path_list(entries: tuple[Path, ...]) -> str:
-    return shlex.quote(":".join(str(entry) for entry in entries))
+    return shlex.quote(os.pathsep.join(str(entry) for entry in entries))
 
 
 def _check_import(settings: ExternalTTMetalEnv) -> int:

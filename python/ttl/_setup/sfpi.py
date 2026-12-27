@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import platform
 import re
 import shutil
 import sys
@@ -99,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     if not version:
         sys.exit(f"no sfpi_version line in {sfpi_meta}")
 
-    arch_key = (os.uname().sysname, os.uname().machine)
+    arch_key = (platform.system(), platform.machine())
     if arch_key not in _ARCH_MAP:
         sys.exit(
             f"unsupported platform {arch_key}; tt-lang-setup-sfpi only "

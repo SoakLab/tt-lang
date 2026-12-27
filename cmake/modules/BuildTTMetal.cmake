@@ -59,15 +59,29 @@ endif()
 if(TTLANG_EXTERNAL_TT_METAL_DIR)
   message(STATUS "Using external tt-metal at ${TTLANG_EXTERNAL_TT_METAL_DIR}")
   set(_EXTERNAL_DIR "${TTLANG_EXTERNAL_TT_METAL_DIR}")
+  if(WIN32)
+    set(_TTNN_EXTENSION "_ttnn.pyd")
+    set(_PATH_SEPARATOR "\\;")
+  else()
+    set(_TTNN_EXTENSION "_ttnn.so")
+    set(_PATH_SEPARATOR ":")
+  endif()
 
-  if(EXISTS "${_EXTERNAL_DIR}/python_packages/ttnn/ttnn/_ttnn.so")
+  if(EXISTS "${_EXTERNAL_DIR}/python_packages/ttnn/ttnn/${_TTNN_EXTENSION}")
     # Install layout (a). Local (non-CACHE) to avoid polluting CMakeCache.txt;
     # see the toolchain branch below for the same rationale.
     set(TTMETAL_BUILD_DIR "${_EXTERNAL_DIR}")
     set(TT_METAL_HOME "${TTMETAL_BUILD_DIR}")
-    set(TT_METAL_PYTHON_PATH "${TTMETAL_BUILD_DIR}/python_packages/ttnn:${TTMETAL_BUILD_DIR}/python_packages/tools")
+    set(TT_METAL_PYTHON_PATH "${TTMETAL_BUILD_DIR}/python_packages/ttnn${_PATH_SEPARATOR}${TTMETAL_BUILD_DIR}/python_packages/tools")
     set(TT_METAL_LIB_PATH "${TTMETAL_BUILD_DIR}/lib")
     message(STATUS "  Layout: install (lib/, python_packages/, tt_metal/)")
+  elseif(WIN32 AND EXISTS "${_EXTERNAL_DIR}/ttnn/ttnn/${_TTNN_EXTENSION}" AND EXISTS "${_EXTERNAL_DIR}/tt_metal")
+    # The Windows build links everything into the extension module, and leaves it in the source tree.
+    set(TTMETAL_BUILD_DIR "${_EXTERNAL_DIR}")
+    set(TT_METAL_HOME "${_EXTERNAL_DIR}")
+    set(TT_METAL_PYTHON_PATH "${_EXTERNAL_DIR}/ttnn${_PATH_SEPARATOR}${_EXTERNAL_DIR}/tools")
+    set(TT_METAL_LIB_PATH "")
+    message(STATUS "  Layout: Windows source tree")
   elseif(EXISTS "${_EXTERNAL_DIR}/ttnn/ttnn" AND EXISTS "${_EXTERNAL_DIR}/tt_metal")
     # Native source-tree layout (b).
     if(TTLANG_EXTERNAL_TT_METAL_BUILD_DIR)
@@ -90,7 +104,7 @@ if(TTLANG_EXTERNAL_TT_METAL_DIR)
   else()
     message(FATAL_ERROR
       "TTLANG_EXTERNAL_TT_METAL_DIR='${_EXTERNAL_DIR}' is neither an install "
-      "directory (python_packages/ttnn/ttnn/_ttnn.so present) nor a native "
+      "directory (python_packages/ttnn/ttnn/${_TTNN_EXTENSION} present) nor a native "
       "tt-metal source tree (ttnn/ttnn/ + tt_metal/ present). Verify the path "
       "and that tt-metal has been built.")
   endif()

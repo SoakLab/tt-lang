@@ -14,7 +14,13 @@ else()
 endif()
 
 # Compiler flags
-add_compile_options(-Wall -Wextra -Wpedantic -Werror -Wno-unused-parameter)
+if(MSVC)
+  # /bigobj: the generated dialect sources have more sections than an object file holds by default.
+  add_compile_options(/W3 /utf-8 /bigobj /Zc:__cplusplus /Zc:preprocessor)
+  add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+else()
+  add_compile_options(-Wall -Wextra -Wpedantic -Werror -Wno-unused-parameter)
+endif()
 
 # GCC emits singletons as STB_GNU_UNIQUE, which glibc merges process-wide even
 # under RTLD_LOCAL, so two LLVM-embedding extensions in one process collide at
