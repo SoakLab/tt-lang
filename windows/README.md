@@ -3,7 +3,7 @@
 TT-Lang is Tenstorrent's Python language for writing your own kernels, the small programs that run on the cores of a card. Its
 compiler turns them into C++, and ttnn loads that into the card.
 
-This branch is the port of **TT-Lang 1.1.9.dev111 to Windows 11, for the [tt-wind](https://github.com/luxlith/tt-wind) driver**.
+This branch is the port of **TT-Lang 1.1.9.dev111 to Windows 11, for the [tt-wind](https://github.com/SoakLab/tt-wind) driver**.
 A community project, not made or supported by Tenstorrent. [한국어](README.ko.md)
 
 - [Versions that belong together](#versions-that-belong-together)
@@ -20,8 +20,8 @@ A community project, not made or supported by Tenstorrent. [한국어](README.ko
 | Part | Version | Needs |
 |---|---|---|
 | Card | Blackhole p150a, firmware 19.18 | |
-| [tt-wind](https://github.com/luxlith/tt-wind) (the driver, in place of Linux's tt-kmd) | 100.4.8.0 | Windows 11 |
-| [ttnn](https://github.com/luxlith/tt-metal/tree/p150-windows/windows) and its compiler for kernels, `ttnn-sfpi` | 0.81.0.dev20261017+windows2, 7.88.0+windows1 | tt-wind |
+| [tt-wind](https://github.com/SoakLab/tt-wind) (the driver, in place of Linux's tt-kmd) | 100.4.8.0 | Windows 11 |
+| [ttnn](https://github.com/SoakLab/tt-metal/tree/p150-windows/windows) and its compiler for kernels, `ttnn-sfpi` | 0.81.0.dev20261017+windows2, 7.88.0+windows1 | tt-wind |
 | **TT-Lang** | **1.1.9.dev111+windows1** | **ttnn == 0.81.0.dev20261017** |
 | Python | 3.13, 64 bit | |
 
@@ -34,9 +34,9 @@ kernels that TT-Lang writes. A kernel in C++ that you wrote yourself has to use 
 
 ## Install
 
-1. Install the driver with the setup program of [tt-wind](https://github.com/luxlith/tt-wind). `ttwind-info status` must
+1. Install the driver with the setup program of [tt-wind](https://github.com/SoakLab/tt-wind). `ttwind-info status` must
    show the card.
-2. Get the wheels of `ttnn` and `ttnn-sfpi` from the [releases of the tt-metal port](https://github.com/luxlith/tt-metal/releases)
+2. Get the wheels of `ttnn` and `ttnn-sfpi` from the [releases of the tt-metal port](https://github.com/SoakLab/tt-metal/releases)
    and the wheel of `tt-lang` from the [releases here](../../../releases), or [build](#build) them.
 3. In the folder with the wheels:
 
@@ -82,11 +82,11 @@ system unless it is told otherwise.
 Needs Visual Studio 2022 Build Tools with the C++ workload (its CMake and Ninja are used), Python 3.13, Git, about 40 GB of disk
 and 32 GB of memory. LLVM takes an hour or more, TT-Lang itself some minutes.
 
-First build ttnn as its [guide](https://github.com/luxlith/tt-metal/tree/p150-windows/windows#build) says. TT-Lang reads the folder in
+First build ttnn as its [guide](https://github.com/SoakLab/tt-metal/tree/p150-windows/windows#build) says. TT-Lang reads the folder in
 which it was built. Then, with short folder names, because Windows refuses paths of more than 260 characters:
 
 ```bat
-git clone -b windows https://github.com/luxlith/tt-lang.git C:\tl\src
+git clone -b windows https://github.com/SoakLab/tt-lang.git C:\tl\src
 git clone --filter=blob:none https://github.com/llvm/llvm-project.git C:\tl\llvm
 git -C C:\tl\llvm checkout d6b0c1b9a79d5fdd3d6f94ae36adb266930bd68e
 
@@ -139,6 +139,11 @@ compiler makes stays the same.
 | `setup.py` | requires the Windows port of ttnn, leaves out the files that only a linker reads |
 
 New: this folder and `env/activate.cmd.in`. `git diff 424f099 -- .` shows every change.
+
+## Questions and problems
+
+Please [open an issue](https://github.com/SoakLab/tt-lang/issues) in this repository, in English or Korean. Tenstorrent does not support this port. It helps to give
+the command, the whole error text and the versions of Windows, of the driver and of the packages.
 
 ## Licences
 

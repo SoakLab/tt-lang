@@ -135,7 +135,7 @@ significantly different version than what tt-lang expects.
 `windows/build_llvm.cmd` and `windows/build.cmd` build with Microsoft's compiler
 against an existing LLVM and an existing tt-metal build, and
 `windows/make_wheel.py` packs the result. See the
-[guide for Windows](https://github.com/luxlith/tt-lang/tree/windows/windows#build).
+[guide for Windows](https://github.com/SoakLab/tt-lang/tree/windows/windows#build).
 
 ## Installing
 

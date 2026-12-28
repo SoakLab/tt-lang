@@ -1,5 +1,5 @@
 @echo off
-rem SPDX-FileCopyrightText: (c) 2026 Luxlith
+rem SPDX-FileCopyrightText: (c) 2026 SoakLab
 rem SPDX-License-Identifier: Apache-2.0
 rem
 rem Usage: windows\build.cmd <installed LLVM> <tt-metal folder> <build folder> <Python environment> <jobs> [targets]

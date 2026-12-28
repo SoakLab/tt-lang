@@ -11,7 +11,7 @@
 #                  publish-pypi.yml requires this to have the same vX.Y.Z
 #                  component as TT_METAL_TAG.
 #   TTNN_WINDOWS - version of the Windows port of ttnn
-#                  (https://github.com/luxlith/tt-metal/tree/p150-windows)
+#                  (https://github.com/SoakLab/tt-metal/tree/p150-windows)
 #                  that a wheel built on Windows requires.
 #   TT_METAL_TAG - tt-metal git tag tt-lang builds against.
 #                  check-tt-metal-version.sh uses it to verify the
