@@ -21,7 +21,7 @@ A community project, not made or supported by Tenstorrent. [한국어](README.ko
 |---|---|---|
 | Card | Blackhole p150a, firmware 19.18 | |
 | [tt-wind](https://github.com/luxlith/tt-wind) (the driver, in place of Linux's tt-kmd) | 100.4.8.0 | Windows 11 |
-| [ttnn](https://github.com/luxlith/tt-metal/tree/p150-windows/windows) and its compiler for kernels, `ttnn-sfpi` | 0.81.0.dev20261017+windows1, 7.88.0+windows1 | tt-wind |
+| [ttnn](https://github.com/luxlith/tt-metal/tree/p150-windows/windows) and its compiler for kernels, `ttnn-sfpi` | 0.81.0.dev20261017+windows2, 7.88.0+windows1 | tt-wind |
 | **TT-Lang** | **1.1.9.dev111+windows1** | **ttnn == 0.81.0.dev20261017** |
 | Python | 3.13, 64 bit | |
 
@@ -43,7 +43,7 @@ kernels that TT-Lang writes. A kernel in C++ that you wrote yourself has to use 
    ```bat
    py -3.13 -m venv venv
    venv\Scripts\activate
-   pip install --find-links . "ttnn==0.81.0.dev20261017+windows1" "tt-lang==1.1.9.dev111+windows1"
+   pip install --find-links . "ttnn==0.81.0.dev20261017+windows2" "tt-lang==1.1.9.dev111+windows1"
    pip check
    ```
 

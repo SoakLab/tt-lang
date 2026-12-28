@@ -21,7 +21,7 @@ C++로 바꾸고, ttnn이 카드에 올립니다.
 |---|---|---|
 | 카드 | Blackhole p150a, 펌웨어 19.18 | |
 | [tt-wind](https://github.com/luxlith/tt-wind) (드라이버. 리눅스의 tt-kmd 자리) | 100.4.8.0 | 윈도우 11 |
-| [ttnn](https://github.com/luxlith/tt-metal/tree/p150-windows/windows)과 커널 컴파일러 `ttnn-sfpi` | 0.81.0.dev20261017+windows1, 7.88.0+windows1 | tt-wind |
+| [ttnn](https://github.com/luxlith/tt-metal/tree/p150-windows/windows)과 커널 컴파일러 `ttnn-sfpi` | 0.81.0.dev20261017+windows2, 7.88.0+windows1 | tt-wind |
 | **TT-Lang** | **1.1.9.dev111+windows1** | **ttnn == 0.81.0.dev20261017** |
 | 파이썬 | 3.13, 64비트 | |
 
@@ -42,7 +42,7 @@ C++로 바꾸고, ttnn이 카드에 올립니다.
    ```bat
    py -3.13 -m venv venv
    venv\Scripts\activate
-   pip install --find-links . "ttnn==0.81.0.dev20261017+windows1" "tt-lang==1.1.9.dev111+windows1"
+   pip install --find-links . "ttnn==0.81.0.dev20261017+windows2" "tt-lang==1.1.9.dev111+windows1"
    pip check
    ```
 
