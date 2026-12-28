@@ -17,6 +17,8 @@ C++로 바꾸고, ttnn이 카드에 올립니다.
 
 ## 서로 맞는 버전
 
+윈도우용 포트들이 서로 어떻게 이어지는지는 [무엇이 필요한가요](https://github.com/SoakLab/tt-wind/blob/p100-p150/docs/which.ko.md)에 있습니다.
+
 | 부분 | 버전 | 필요한 것 |
 |---|---|---|
 | 카드 | Blackhole p150a, 펌웨어 19.18 | |
